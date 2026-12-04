@@ -1,0 +1,40 @@
+Results 1
+QUERY PLAN                                                                                                                                                   |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------+
+Aggregate  (cost=180.11..180.12 rows=1 width=8) (actual time=0.601..0.601 rows=1 loops=1)                                                                    |
+  Buffers: shared hit=69                                                                                                                                     |
+  ->  Seq Scan on fluid_sample  (cost=0.00..177.00 rows=1245 width=0) (actual time=0.006..0.547 rows=1239 loops=1)                                           |
+        Filter: ((sample_date >= '2023-01-01 00:00:00+05'::timestamp with time zone) AND (sample_date <= '2023-06-30 00:00:00+05'::timestamp with time zone))|
+        Rows Removed by Filter: 5961                                                                                                                         |
+        Buffers: shared hit=69                                                                                                                               |
+Planning:                                                                                                                                                    |
+  Buffers: shared hit=65 dirtied=1                                                                                                                           |
+Planning Time: 0.261 ms                                                                                                                                      |
+Execution Time: 0.673 ms                                                                                                                                     |
+
+Results 2
+QUERY PLAN                                                                                                              |
+------------------------------------------------------------------------------------------------------------------------+
+Seq Scan on lab_analysis  (cost=0.02..192.96 rows=1 width=117) (actual time=0.011..0.524 rows=1 loops=1)                |
+  Filter: (sample_id = $0)                                                                                              |
+  Rows Removed by Filter: 6154                                                                                          |
+  Buffers: shared hit=117                                                                                               |
+  InitPlan 1 (returns $0)                                                                                               |
+    ->  Limit  (cost=0.00..0.02 rows=1 width=16) (actual time=0.003..0.003 rows=1 loops=1)                              |
+          Buffers: shared hit=1                                                                                         |
+          ->  Seq Scan on fluid_sample  (cost=0.00..141.00 rows=7200 width=16) (actual time=0.002..0.002 rows=1 loops=1)|
+                Buffers: shared hit=1                                                                                   |
+Planning:                                                                                                               |
+  Buffers: shared hit=60 dirtied=3                                                                                      |
+Planning Time: 0.205 ms                                                                                                 |
+Execution Time: 0.549 ms                                                                                                |
+
+Results 3
+QUERY PLAN                                                                                                  |
+------------------------------------------------------------------------------------------------------------+
+Seq Scan on lab_analysis  (cost=0.00..192.94 rows=152 width=117) (actual time=0.015..1.462 rows=170 loops=1)|
+  Filter: (extra_props @> '{"temp_C": 75}'::jsonb)                                                          |
+  Rows Removed by Filter: 5985                                                                              |
+  Buffers: shared hit=116                                                                                   |
+Planning Time: 0.082 ms                                                                                     |
+Execution Time: 1.481 ms                                                                                    |
